@@ -19,10 +19,10 @@ Identificar las rutas comerciales con mayor impacto en el volumen de pasajeros y
 1. **TOP 5 Rutas Comerciales con Mayor Impacto** — Panorama general 2024–2025, distribución doméstico vs. internacional, cuota de pasajeros y operaciones por ruta.
    ![TOP 5 Rutas Comerciales](img/01_top5_rutas.png)
 2. **Caída de AER-BAR y AER-DOZ vs. Mercado** — Comparativa mensual del volumen acumulado (2024 vs. 2025) y variación porcentual interanual por ruta seleccionada.
-   ![Caída de AER-BAR](img/02a_caida_aer_bar.png)
-   ![Caída de AER-DOZ](img/02b_caida_aer_doz.png)
+   ![Caída de AER-BAR](img/02_caida_aer_bar.png)
+   ![Caída de AER-DOZ](img/03_caida_aer_doz.png)
 3. **Detalles por Registros Individuales** — Tabla filtrable por aerolínea, ruta y año, junto con la curva horaria de demanda (24 h).
-   ![Detalles por Registros Individuales](img/03_detalles_registros.png)
+   ![Detalles por Registros Individuales](img/04_detalles_registros.png)
 
 ## Hallazgos clave
 
