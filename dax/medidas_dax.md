@@ -1,8 +1,45 @@
 # Medidas DAX
 
-Documentación de las 23 medidas almacenadas en la tabla `_Medidas` del modelo semántico (`reporte/rutas_aereas_2024_2025.pbix`), utilizadas sobre los registros abiertos de ANAC (2024–2025).
+Documentación de las 21 medidas almacenadas en la tabla `_Medidas` del modelo semántico (`reporte/rutas_aereas_2024_2025.pbix`), utilizadas sobre los registros abiertos de ANAC (2024–2025).
 
 **Tablas referenciadas:** `Movimientos` (hechos), `Aeropuertos` (dimensión), `Calendario` (tabla de fechas) y `_Medidas` (contenedor de medidas).
+
+## Índice de columnas
+
+| Columna | Donde | Descripción |
+| :--- | :--- | :--- |
+| `Ruta Comercial` | Expresiones DAX | Permite identificar cada ruta de vuelo para su análisis; con el ordenamiento alfabético aseguramos que las rutas que tengan la misma conexión de aeropuertos sean la misma, independientemente del sentido del movimiento. |
+| `Fecha` | Power Query | Separamos de fecha_hora creando una columna nueva para relacionar con la tabla Calendario, para su posterior uso en el análisis anual. |
+| `Hora` | Power Query | Separamos de fecha_hora como la columna anterior, la diferencia está en su uso para analizar horarios. |
+| `Solo Hora` | Power Query | Separamos la hora específica de cada registro como entero para analizar el volumen de pasajeros en cada horario del día. |
+
+---
+
+### Ruta Comercial
+```dax
+Ruta Comercial = 
+VAR Origen = IF(Movimientos[tipo_mov] = "Despegue", Movimientos[codigo_local], Movimientos[codigo_remoto])
+VAR Destino = IF(Movimientos[tipo_mov] = "Despegue", Movimientos[codigo_remoto], Movimientos[codigo_local])
+RETURN
+
+-- Ordena alfabéticamente para que A-B y B-A sean idénticos
+IF( Origen < Destino, Origen & "-" & Destino, Destino & "-" & Origen )
+```
+
+### Fecha
+```dax
+Fecha = Table.AddColumn(#”Cambia nombre de las columnas traidas”, “Fecha”, each DateTime.Date([fecha_hora]), type nullable)
+```
+
+### Hora
+```dax
+Hora = Table.AddColumn(#”Fecha insertada”, “Tiempo”, each DateTime.Time([fecha_hora]), type nullable time)
+```
+
+### Solo Hora
+```dax
+Solo Hora = HOUR( Movimientos[Hora] )
+```
 
 ## Índice de medidas
 
@@ -28,9 +65,7 @@ Documentación de las 23 medidas almacenadas en la tabla `_Medidas` del modelo s
 | Tiempo y variación | `Variación % Anual` | `0.0 %` | Variación porcentual de 2025 frente al acumulado del año anterior. |
 | Tiempo y variación | `Variacion % Anual Mes a Mes` | `0.0 %` | Variación porcentual mensual de 2025 vs. el mismo mes del año anterior. |
 | Tiempo y variación | `% Aporte a la Variacion del Mercado` | `0.0 %` | Peso de la variación de cada ruta sobre la variación total del mercado. |
-| Tiempo y variación | `Pasajeros Mes Anterior` | `0` | Pasajeros del mes previo (en revisión; ver nota al pie). |
 | Tiempo y variación | `Variacion % Mensual` | `0.0 %` | Variación porcentual mes contra mes (`MoM`). |
-| Tiempo y variación | `Pasajeros Por Mes` | `0` | Acumulado mensual (`MTD`) (en revisión; ver nota al pie). |
 
 ---
 
@@ -210,15 +245,6 @@ RETURN
     DIVIDE ( DifRuta, DifMercado )
 ```
 
-### Pasajeros Mes Anterior
-```dax
-Pasajeros Mes Anterior =
-CALCULATE(
-    [PAX Total],
-    DATEADD( Calendario[MesNro], -1, MONTH )
-)
-```
-
 ### Variacion % Mensual
 ```dax
 Variacion % Mensual =
@@ -234,9 +260,4 @@ RETURN
         BLANK(),
         DIVIDE( PAX_Actual - PAX_Anterior, PAX_Anterior )
     )
-```
-
-### Pasajeros Por Mes
-```dax
-Pasajeros Por Mes = TOTALMTD( [PAX Total], Calendario[Mes] )
 ```
